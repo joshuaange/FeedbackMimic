@@ -30,7 +30,7 @@ _args = _p.parse_args()
 Z_ARR      = np.linspace(0.0, 2.0, 81)
 if _args.fit_z_only:
     # same indices as Z_FIT in the diagnostic, taken from the SAME grid so str(z) filenames match
-    Z_ARR = Z_ARR[Z_ARR > 0][[3, 11, 19, 29, 39, 49, 59]]
+    Z_ARR = Z_ARR[Z_ARR > 0][[3, 9, 11, 19, 29, 39, 49, 59]]
 Z_OF_PROFILE_MATCHING = [0.0,0.5,1.0,1.5,2.0]
 GAMMA_SCALINGS  = _args.gammas
 K_ARR  = np.logspace(-6, 6, 8192)

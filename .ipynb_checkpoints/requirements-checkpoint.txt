@@ -14,3 +14,5 @@ mpi4py
 threadpoolctl
 getdist
 camb
+jaxopt
+classy_sz

@@ -58,8 +58,9 @@ FDM_MODE=axfraction05 python run_halo_model.py
 ### 2. Feedback profiles matching the FDM power spectrum (Appendix A)
 For each model and each pivot redshift z ∈ {0.0, 0.5, 1.0, 1.5, 2.0}:
 ```bash
-python match_profile_for_Pk.py --fdm _preferred    --etaz 0.7 --z 0.0 --gammas 0.0
-python match_profile_for_Pk.py --fdm _axfraction05 --etaz 0.7 --z 0.0 --gammas 0.0
+for fdm in _preferred _axfraction05; do for z in 0.0 0.5 1.0 1.5 2.0; do
+  python match_profile_for_Pk.py --fdm $fdm --etaz 0.7 --z $z --gammas 0.0
+done; done
 ```
 Then interpolate to all redshifts:
 ```bash
@@ -92,7 +93,12 @@ because its spectra cause ringing.
 | Extreme FDM            | `FDM_axfraction05`        | `_axfraction05` |
 
 ```bash
-HMF_TYPES=LCDM FDM_SUFFIX=_preferred SEEDS=50,51,...,75 python generate_obs_catalog.py
+SEEDS=$(seq -s, 50 75)
+HMF_TYPES=LCDM                     FDM_SUFFIX=_preferred    SEEDS=$SEEDS python generate_obs_catalog.py
+HMF_TYPES=LCDM_hat0.0              FDM_SUFFIX=_preferred    SEEDS=$SEEDS python generate_obs_catalog.py
+HMF_TYPES=FDM_preferred            FDM_SUFFIX=_preferred    SEEDS=$SEEDS python generate_obs_catalog.py
+HMF_TYPES=LCDM_hat0.0_axfraction05 FDM_SUFFIX=_axfraction05 SEEDS=$SEEDS python generate_obs_catalog.py
+HMF_TYPES=FDM_axfraction05         FDM_SUFFIX=_axfraction05 SEEDS=$SEEDS python generate_obs_catalog.py
 ```
 Seeds 50–75 are used for the weak-lensing bias calibration (Table 1); seeds 50, 60 and 70 are
 used for the MCMC. Catalogues are seeded, so they are reproducible.

@@ -45,7 +45,7 @@ def get_feedback_sim_spectra(k_arr_HMCode,
     total_labels = []
     total_ratios = []
     total_hydro = []
-    if "FLAMINGO" in sims:
+    if "FLAMINGO" in sims and os.path.exists(f'{sims_files}/FLAMINGO/L1_m9_DMO.hdf5'):
         with h5py.File(f'{sims_files}/FLAMINGO/L1_m9_DMO.hdf5') as file:
             all_z_keys = [k for k in file.keys() if k.startswith('z=')]
             matching   = [zk for zk in all_z_keys
@@ -69,6 +69,8 @@ def get_feedback_sim_spectra(k_arr_HMCode,
                     ('M_-σ.hdf5',          r'FLAMINGO $\text{M*}-\sigma$'),
                 ]
                 for fname, label in runs:
+                    if not os.path.exists(f'{sims_files}/FLAMINGO/{fname}'):
+                        print(f"  Skipping {label} -- file not found"); continue
                     with h5py.File(f'{sims_files}/FLAMINGO/{fname}') as file:
                         p_hydro = file[f'{zk}/P(k)'][:]
                     total_labels.append(label)
@@ -133,9 +135,12 @@ def get_feedback_sim_spectra(k_arr_HMCode,
         for hydro_name, dmo_name, label in SIM_REGISTRY_DAT[sim_name]["entries"]:
             hydro_file = f"{sims_files}/{sim_name}/{hydro_name}.dat"
             dmo_file   = f"{sims_files}/{sim_name}/{dmo_name}.dat"
-
-            dmo_data   = np.loadtxt(dmo_file)
-            hydro_data = np.loadtxt(hydro_file)
+            try:
+                dmo_data   = np.loadtxt(dmo_file)
+                hydro_data = np.loadtxt(hydro_file)
+            except (FileNotFoundError, OSError):
+                print(f"  Skipping {label} -- spectra not found in {sim_name}/")
+                continue
 
             dmo_z   = dmo_data[np.isclose(dmo_data[:, 0], z_target, atol=0.01)]
             hydro_z = hydro_data[np.isclose(hydro_data[:, 0], z_target, atol=0.01)]

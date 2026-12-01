@@ -114,6 +114,8 @@ else:
 
 hydro_labels, hydro_ratios = get_feedback_sim_spectra(k_arr_HMCode, sims=SIMS, z_target=Z)
 print("matching to:", list(hydro_labels))
+if len(hydro_labels) == 0:
+    raise SystemExit("No hydro spectra found -- run download_hydro_spectra.py first.")
 
 for hydro_label, hydro_ratio in zip(hydro_labels, hydro_ratios):
     print(f"\n{'#'*60}\n{hydro_label}")

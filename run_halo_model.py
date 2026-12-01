@@ -21,6 +21,8 @@ from tqdm import tqdm
 CAMB_EXE     = os.path.join(REPO_DIR, "axionCAMB")
 CAMB_WORKDIR = os.path.join(REPO_DIR, "axionHMcode_work_directory")
 OUTPUT_DIR   = os.path.join(RESULTS_DIR, "halo_model")
+os.makedirs(CAMB_WORKDIR, exist_ok=True)
+os.makedirs(OUTPUT_DIR, exist_ok=True)
  
 NUM_M      = 300
 Z_ARR      = np.linspace(0.0, 2.0, 81)

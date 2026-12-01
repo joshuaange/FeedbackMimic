@@ -4,6 +4,8 @@ Compute and save non-linear matter power spectra for a mixed dark matter (FDM) c
 
 import pickle
 import os
+REPO_DIR    = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.environ.get("FEEDBACKMIMIC_RESULTS", os.path.join(REPO_DIR, "results"))
 import numpy as np
 from axionHMcode.axionCAMB_and_lin_PS import axionCAMB_wrapper
 from axionHMcode.axionCAMB_and_lin_PS import load_cosmology
@@ -16,9 +18,9 @@ from axionHMcode.axion_functions import axion_params
 from feedback_mimic import get_spectra
 from tqdm import tqdm
 
-CAMB_EXE     = "/home/jange/scratch/FeedbackMimic/axionCAMB"
-CAMB_WORKDIR = "/home/jange/scratch/FeedbackMimic/axionHMcode_work_directory"
-OUTPUT_DIR   = "/home/jange/scratch/FeedbackMimic/results/halo_model"
+CAMB_EXE     = os.path.join(REPO_DIR, "axionCAMB")
+CAMB_WORKDIR = os.path.join(REPO_DIR, "axionHMcode_work_directory")
+OUTPUT_DIR   = os.path.join(RESULTS_DIR, "halo_model")
  
 NUM_M      = 300
 Z_ARR      = np.linspace(0.0, 2.0, 81)
@@ -35,10 +37,10 @@ HMCODE_FLAGS = dict(
 
 FDM_mode = "axfraction05"
 if FDM_mode == "preferred":
-    INPUT_FILE   = "/home/jange/scratch/FeedbackMimic/axionHMcode_input/axionHMcode_input_preferred.txt"
+    INPUT_FILE   = os.path.join(REPO_DIR, "axionHMcode_input", "axionHMcode_input_preferred.txt")
     OUTPUT_APPENDIX = "_preferred"
 if FDM_mode == "axfraction05":
-    INPUT_FILE   = "/home/jange/scratch/FeedbackMimic/axionHMcode_input/axionHMcode_input_axfraction05.txt"
+    INPUT_FILE   = os.path.join(REPO_DIR, "axionHMcode_input", "axionHMcode_input_axfraction05.txt")
     OUTPUT_APPENDIX = "_axfraction05"
 
 ##############################################

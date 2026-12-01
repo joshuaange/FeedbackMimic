@@ -4,24 +4,42 @@ Extending the baryonic feedback profile to higher redshifts from z=0
 
 import pickle
 import os
+import argparse
 import numpy as np
 from tqdm import tqdm
 from scipy.interpolate import interp1d
 from feedback_mimic import get_some_quantities, get_NFW_profile, get_realspace_profile, get_spectra, get_enclosed_mass, uniform_density_ft, Mtot_to_MDelta, get_rho_cga
 
-PROF_INPUT_FILE   = "/home/jange/scratch/FeedbackMimic/results/profile_matching"
-HALO_INPUT_FILE   = "/home/jange/scratch/FeedbackMimic/results/halo_model"
-OUTPUT_DIR   = "/home/jange/scratch/FeedbackMimic/results/feedback_models"
+# Paths: everything lives under RESULTS_DIR, which defaults to results/ next to
+# this script. Set the FEEDBACKMIMIC_RESULTS environment variable to point elsewhere.
+REPO_DIR    = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.environ.get("FEEDBACKMIMIC_RESULTS", os.path.join(REPO_DIR, "results"))
+PROF_INPUT_FILE   = os.path.join(RESULTS_DIR, "profile_matching")
+HALO_INPUT_FILE   = os.path.join(RESULTS_DIR, "halo_model")
+OUTPUT_DIR   = os.path.join(RESULTS_DIR, "feedback_models")
  
+# ---- command-line options (defaults reproduce the paper's fiducial run) ----
+_p = argparse.ArgumentParser()
+_p.add_argument("--fdm",    default="_axfraction05")
+_p.add_argument("--etaz",   type=float, default=0.7)
+_p.add_argument("--gammas", type=float, nargs="+", default=[0.0])
+_p.add_argument("--fit-z-only", action="store_true",
+                help="only the 7 redshifts used by the q-M diagnostic (not enough for catalogues)")
+_args = _p.parse_args()
+
 Z_ARR      = np.linspace(0.0, 2.0, 81)
+if _args.fit_z_only:
+    # same indices as Z_FIT in the diagnostic, taken from the SAME grid so str(z) filenames match
+    Z_ARR = Z_ARR[Z_ARR > 0][[3, 11, 19, 29, 39, 49, 59]]
 Z_OF_PROFILE_MATCHING = [0.0,0.5,1.0,1.5,2.0]
-GAMMA_SCALINGS  = [0.0]
+GAMMA_SCALINGS  = _args.gammas
 K_ARR  = np.logspace(-6, 6, 8192)
 R_ARR  = np.logspace(-4, np.log10(1 / K_ARR.min()), 1500)
 
-etaz = 0.7
-FDM_suffix = "_axfraction05"
-FEEDBACK_MODEL = f"etaz{etaz}{FDM_suffix}_cooled"
+etaz = _args.etaz
+FDM_suffix = _args.fdm
+# must mirror the MODEL naming in match_profile_for_Pk.py
+FEEDBACK_MODEL = f"no_decay{FDM_suffix}_cooled" if etaz == 0.0 else f"etaz{etaz}{FDM_suffix}_cooled"
 
 FEEDBACK_MODEL_TO_MATCH = FEEDBACK_MODEL
 NUM_ITERATIONS_TO_MATCH = 25
@@ -34,6 +52,7 @@ eta_cga = 0.6
 
 ##############################################
 
+os.makedirs(OUTPUT_DIR + f"/{FEEDBACK_MODEL}", exist_ok=True)
 print(FEEDBACK_MODEL)
 for gamma_scaling in GAMMA_SCALINGS:
     print(f"\n{'='*60}\ngamma_scaling = {gamma_scaling}")

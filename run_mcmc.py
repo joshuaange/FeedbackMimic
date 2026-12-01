@@ -2,6 +2,8 @@
 MCMC using cobaya: fit cluster counts + shear to mock catalogue.
 """
 import os
+REPO_DIR    = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.environ.get("FEEDBACKMIMIC_RESULTS", os.path.join(REPO_DIR, "results"))
 
 _NT = os.environ.get("NT", "1")
 os.environ["TF_NUM_INTEROP_THREADS"] = "1"
@@ -77,7 +79,7 @@ os.environ["TOMOGRAPHIC_BINS"] = "DES"
 from mcmc_likelihood import get_log_likelihood, get_G_a_interp, get_D_grid_interp, get_norm_interp, get_Sigma_crit_arr
 
 # ── Paths ──────────────────────────────────────────────────────────────
-OUTPUT_DIR = "/home/user/FeedbackMimic/results/"
+OUTPUT_DIR = os.path.join(RESULTS_DIR, "")
 
 catalogues = {
     # NT=2 mpirun -n 16 python run_mcmc.py

@@ -15,6 +15,8 @@ Everything used by get_log_lik_externalShear is untouched:
 """
 
 import os
+REPO_DIR    = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.environ.get("FEEDBACKMIMIC_RESULTS", os.path.join(REPO_DIR, "results"))
 import pickle
 import numpy as np
 from scipy import integrate, interpolate
@@ -32,9 +34,9 @@ from feedback_mimic import (
 )
 
 # ── paths ─────────────────────────────────────────────────────────────────────
-HALO_INPUT_FILE     = "/home/jange/scratch/FeedbackMimic/results/halo_model"
-FEEDBACK_INPUT_FILE = "/home/jange/scratch/FeedbackMimic/results/feedback_models"
-OUTPUT_DIR          = "/home/jange/scratch/FeedbackMimic/results/mock_catalogs"
+HALO_INPUT_FILE     = os.path.join(RESULTS_DIR, "halo_model")
+FEEDBACK_INPUT_FILE = os.path.join(RESULTS_DIR, "feedback_models")
+OUTPUT_DIR          = os.path.join(RESULTS_DIR, "mock_catalogs")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # ── configuration (unchanged) ─────────────────────────────────────────────────
@@ -137,7 +139,7 @@ if 'LCDM_COSMOCNC' in HMF_TYPES or 'LCDM_COSMOCNC_SR' in HMF_TYPES:
     os.environ["TOMOGRAPHIC_BINS"] = WL_TYPE
     from mcmc_likelihood import get_log_likelihood
     ln_L, nc = get_log_likelihood(
-        catalogue_name = f"/home/jange/scratch/FeedbackMimic/results/mock_catalogs/LCDM{wl_type_suffix}_mock_seed50.pkl",
+        catalogue_name = os.path.join(OUTPUT_DIR, f"LCDM{wl_type_suffix}_mock_seed50.pkl"),
         omega_m  = 0.143344,
         A_s      = 2.1e-9,
         A_sz     = -4.352890598769685,
@@ -149,6 +151,7 @@ if 'LCDM_COSMOCNC' in HMF_TYPES or 'LCDM_COSMOCNC_SR' in HMF_TYPES:
         n_points = 1000,
         n_mass_points_coarse = 1000
     )
+    #catalogue_name = f"/home/jange/scratch/FeedbackMimic/results/mock_catalogs/LCDM{wl_type_suffix}_mock_seed50.pkl"
 if 'LCDM_COSMOCNC_SR' in HMF_TYPES:
     from cosmocnc_axionHMcode_jax.cosmocnc_jax.surveys.survey_sr_so_sim import (
         precompute_q_prefactors, sr_q_so_sim_layer0, sr_q_so_sim_layer1

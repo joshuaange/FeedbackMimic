@@ -4,6 +4,8 @@ P_FDM(k), then save the final iteration results.
 """
 
 import pickle
+import os
+import argparse
 from scipy.interpolate import make_smoothing_spline
 import numpy as np
 from scipy.interpolate import interp1d
@@ -22,9 +24,21 @@ from feedback_mimic import (
     get_rho_cga
 )
 
-FDM_suffix = "_axfraction05"
-OUTPUT_DIR   = "/home/jange/scratch/FeedbackMimic/results/profile_matching"
-etaz = 0.7
+# ---- command-line options (defaults reproduce the paper's fiducial run) ----
+_p = argparse.ArgumentParser()
+_p.add_argument("--fdm",   default="_axfraction05", help='"_axfraction05" (extreme) or "_preferred"')
+_p.add_argument("--etaz",  type=float, default=0.7,  help="0.0 = match the true FDM P(k,z) at each z ('no_decay')")
+_p.add_argument("--z",     type=float, default=0.0,  help="pivot redshift: 0.0, 0.5, 1.0, 1.5 or 2.0")
+_p.add_argument("--gammas", type=float, nargs="+", default=[0.0])
+_args = _p.parse_args()
+
+FDM_suffix = _args.fdm
+# Paths: everything lives under RESULTS_DIR, which defaults to results/ next to
+# this script. Set the FEEDBACKMIMIC_RESULTS environment variable to point elsewhere.
+REPO_DIR    = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.environ.get("FEEDBACKMIMIC_RESULTS", os.path.join(REPO_DIR, "results"))
+OUTPUT_DIR   = os.path.join(RESULTS_DIR, "profile_matching")
+etaz = _args.etaz
 if etaz == 0.0:
     MODEL = f"no_decay{FDM_suffix}_cooled"
 else:
@@ -32,11 +46,11 @@ else:
 
 verbose = False
 
-INPUT_DIR   = "/home/jange/scratch/FeedbackMimic/results/halo_model"
+INPUT_DIR   = os.path.join(RESULTS_DIR, "halo_model")
 INPUT_SUFFIX = "full2h"   # set to '' to load files without the full2h suffix
-Z                  = 0.0 # 0.0, 0.5, 1.0, 1.5, 2.0
+Z                  = _args.z # 0.0, 0.5, 1.0, 1.5, 2.0
 NUM_ITERATIONS     = 25
-GAMMA_SCALINGS     = [0.0]
+GAMMA_SCALINGS     = _args.gammas
 K_ARR  = np.logspace(-6, 6, 8192)
 R_ARR  = np.logspace(-4, np.log10(1 / K_ARR.min()), 1500)
 MIN_R      = 1e-4        # lower bracket for root_scalar [Mpc/h]
@@ -61,7 +75,8 @@ window_max = np.exp(-(K_ARR / (K_ARR[-1] / 10))**2)[None,:]
 M_transition = 2.5e11
 
 ###############################################
-print(MODEL)
+os.makedirs(OUTPUT_DIR + f"/{MODEL}", exist_ok=True)
+print(MODEL, "z =", Z, "gammas =", GAMMA_SCALINGS)
 
 S_cooling = 1.
 Pk_base = data_FDM['P']

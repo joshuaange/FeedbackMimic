@@ -16,6 +16,6 @@ The parts relevant to making a mock catalog (for LCDM, FDM, and LCDM+feedback):
 - Note that we build on the so survey files, so continue to name them as "so_sim" even with the changes.
 - The plots notebook includes individual snippets for the log likelihood.
 - ``run_mcmc.py``
-## Some Extra Analysis
-- ``s8grid.py`` just computes and saves a lookup table for sigma8
-- ``chains.py``
+## Some Extra Analysis Scripts
+- ``analysis_s8grid.py`` just computes and saves a lookup table for sigma8
+- ``analysis_chains.py`` computes various separation, etc. statistics from the MCMC chains

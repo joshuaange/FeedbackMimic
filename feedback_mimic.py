@@ -1,3 +1,6 @@
+import os
+REPO_DIR    = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.environ.get("FEEDBACKMIMIC_RESULTS", os.path.join(REPO_DIR, "results"))
 from axionHMcode.halo_model import PS_nonlin_cold
 import numpy as np
 from tqdm import tqdm
@@ -35,7 +38,7 @@ def safe_hydro_filename(s):
 
 def get_feedback_sim_spectra(k_arr_HMCode,
                              sims = ["BAHAMAS", "Cosmo-OWLS", "EAGLE", "FLAMINGO", "Horizon-AGN", "Illustris", "Illustris-TNG", "SIMBA"],
-                             sims_files = "results/hydro_sims/existing_spectra/",
+                             sims_files = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "hydro_sims", "existing_spectra", ""),
                              z_target=0.0, get_hydro_spectrum_alone=False):
     # These are (mostly) the ones plotted in https://arxiv.org/pdf/2410.17109 
     #           Fig. 3 + IllustrisTNG, except milennium TNG and FABLE and C-OWLS 8.0 and Bahamas 7.8
@@ -595,7 +598,7 @@ def compute_y0(P, r_arr, r500, h, scale_on_r500_for_int_bounds = 5):
 def profile_to_q(data, axion_dic, \
                               rho, r_t, M_arr, k_arr, r_arr,
                               bias_sz = 0.8, dof = 0.0,
-                              so_sim_sz_mf_noise_file_path="/home/user/FeedbackMimic/cosmocnc_axionHMcode_jax/cosmocnc_jax/data/so_sim_sz_mf_noise.npy",
+                              so_sim_sz_mf_noise_file_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "cosmocnc_axionHMcode_jax", "cosmocnc_jax", "data", "so_sim_sz_mf_noise.npy"),
                               full_output = False,
                               alpha = 1.0510, beta = 5.4905, gamma = 0.3081, c500 = 1.177, P0h70m32 = 8.403, alpha_P = 0.12, include_alpha_P_prime=True, 
                               pressure_profile_prescription = "ArnaudUPP", 

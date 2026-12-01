@@ -2,6 +2,8 @@
 MCMC using cobaya: fit cluster counts + shear to mock catalogue.
 """
 import os
+REPO_DIR    = os.path.dirname(os.path.abspath(__file__))
+RESULTS_DIR = os.environ.get("FEEDBACKMIMIC_RESULTS", os.path.join(REPO_DIR, "results"))
 
 _NT = "2"
 os.environ["TF_NUM_INTEROP_THREADS"] = "1"
@@ -91,7 +93,7 @@ _rss_watchdog(0.8 * PER_RANK_GB)
 
 # ── disk guard: the retry loop can emit output fast enough to fill /scratch ──
 import shutil
-_free_gb = shutil.disk_usage("/home/jange/scratch").free / 1024**3
+_free_gb = shutil.disk_usage(RESULTS_DIR).free / 1024**3
 if _free_gb < 50:
     sys.exit(f"[guard] only {_free_gb:.0f} GB free on /scratch -- refusing to start")
 print(f"[guard] /scratch free: {_free_gb:.0f} GB", flush=True)
@@ -142,7 +144,7 @@ os.environ["TOMOGRAPHIC_BINS"] = "DES"
 from mcmc_likelihood import get_log_likelihood, get_G_a_interp, get_D_grid_interp, get_norm_interp, get_Sigma_crit_arr
 
 # ── Paths ──────────────────────────────────────────────────────────────
-OUTPUT_DIR = "/home/jange/scratch/FeedbackMimic/results/"
+OUTPUT_DIR = os.path.join(RESULTS_DIR, "")
 
 catalogues = {
     "LCDM_DES_mock_seed50"                        : f"{OUTPUT_DIR}mock_catalogs/LCDM_DES_mock_seed50.pkl",

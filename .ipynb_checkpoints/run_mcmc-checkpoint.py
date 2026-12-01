@@ -91,6 +91,9 @@ catalogues = {
     "FDM_axfraction05_DES_mock_seed50"            : f"{OUTPUT_DIR}mock_catalogs/FDM_axfraction05_DES_mock_seed50.pkl",
     "LCDM_hat0p0_axfraction05_DES_mock_seed60"    : f"{OUTPUT_DIR}mock_catalogs/LCDM_hat0p0_axfraction05_DES_mock_seed60.pkl",
     "FDM_axfraction05_DES_mock_seed60"            : f"{OUTPUT_DIR}mock_catalogs/FDM_axfraction05_DES_mock_seed60.pkl",
+    "LCDM_hat0p0_axfraction05_DES_mock_seed70"    : f"{OUTPUT_DIR}mock_catalogs/LCDM_hat0p0_axfraction05_DES_mock_seed70.pkl",
+    "FDM_axfraction05_DES_mock_seed70"            : f"{OUTPUT_DIR}mock_catalogs/FDM_axfraction05_DES_mock_seed70.pkl",
+    "FDM_axfraction05_DES_mock_seed50_calibrated" : f"{OUTPUT_DIR}mock_catalogs/FDM_axfraction05_DES_mock_seed50.pkl",
 }
 fiducials = {
     # using the "fiducial" SZ parameters from 26 sims, but it doesn't really matter for priors, and unbiased WL parameters
@@ -103,6 +106,10 @@ fiducials = {
     "FDM_axfraction05_DES_mock_seed50"            : (0.144462346, 2.18055978e-09, -4.37436434, 1.24169279, 2.02426230, -0.05217854442372193, -0.018315771464976323, 0.9684987406289811),
     "LCDM_hat0p0_axfraction05_DES_mock_seed60"    : (0.131470597, 2.49054317e-09, -4.38785212, 1.14404354, 1.88624759, -0.05217854442372193, -0.018315771464976323, 0.9684987406289811),
     "FDM_axfraction05_DES_mock_seed60"            : (0.143273936, 2.20330735e-09, -4.38217053, 1.21248075, 2.12177969, -0.05217854442372193, -0.018315771464976323, 0.9684987406289811),
+    "LCDM_hat0p0_axfraction05_DES_mock_seed70"    : (0.139871091, 2.20994194e-09, -4.39383281, 1.20992709, 1.92504297, -0.05217854442372193, -0.018315771464976323, 0.9684987406289811),
+    "FDM_axfraction05_DES_mock_seed70"            : (0.146091854, 2.12860957e-09, -4.38187959, 1.22008597, 2.0774507, -0.05217854442372193, -0.018315771464976323, 0.9684987406289811),
+    # WL prior centres calibrated on the extreme FDM catalogues themselves
+    "FDM_axfraction05_DES_mock_seed50_calibrated" : (0.144462346, 2.18055978e-09, -4.37436434, 1.24169279, 2.0242623, 0.030550871905476337, 0.04816452884078203, 1.01200824775911),
 }
 output_names = {
     "LCDM_DES_mock_seed50"                        : f"{OUTPUT_DIR}mcmc/LCDM_DES_50_cobaya",
@@ -112,6 +119,9 @@ output_names = {
     "FDM_axfraction05_DES_mock_seed50"            : f"{OUTPUT_DIR}mcmc/FDM_axfraction05_DES_mock_seed50",
     "LCDM_hat0p0_axfraction05_DES_mock_seed60"    : f"{OUTPUT_DIR}mcmc/LCDM_hat0p0_axfraction05_DES_mock_seed60",
     "FDM_axfraction05_DES_mock_seed60"            : f"{OUTPUT_DIR}mcmc/FDM_axfraction05_DES_mock_seed60",
+    "LCDM_hat0p0_axfraction05_DES_mock_seed70"    : f"{OUTPUT_DIR}mcmc/LCDM_hat0p0_axfraction05_DES_mock_seed70",
+    "FDM_axfraction05_DES_mock_seed70"            : f"{OUTPUT_DIR}mcmc/FDM_axfraction05_DES_mock_seed70",
+    "FDM_axfraction05_DES_mock_seed50_calibrated" : f"{OUTPUT_DIR}mcmc/FDM_axfraction05_DES_mock_seed50_calibrated",
 }
 initial_covmats = {
     "LCDM_DES_mock_seed50"                        : None,
@@ -121,6 +131,9 @@ initial_covmats = {
     "FDM_axfraction05_DES_mock_seed50"            : None,
     "LCDM_hat0p0_axfraction05_DES_mock_seed60"    : None,
     "FDM_axfraction05_DES_mock_seed60"            : None,
+    "LCDM_hat0p0_axfraction05_DES_mock_seed70"    : None,
+    "FDM_axfraction05_DES_mock_seed70"            : None,
+    "FDM_axfraction05_DES_mock_seed50_calibrated" : None,
 }
 CATALOGUE_PATH = catalogues[mock_obs_type]
 (omega_m_fid, A_s_fid, A_sz_fid, alpha_sz_fid, beta_sz_fid, b_WL0_fid, b_WLz_fid, b_WLM_fid) = fiducials[mock_obs_type]

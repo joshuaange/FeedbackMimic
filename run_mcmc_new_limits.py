@@ -46,7 +46,8 @@ nice -n 10 mpirun --map-by slot:PE=2 --bind-to core -n 4 python run_mcmc.py 2>&1
 # ─────────────────────────────────────────────────────────────────────────────
 import os, sys, resource, threading, signal, time
 
-MACHINE_RAM_GB = 387#502          # `free -g` total
+#MACHINE_RAM_GB = 387#502          # `free -g` total
+MACHINE_RAM_GB = float(os.environ.get("MACHINE_RAM_GB", 387))   # `free -g` total on your machine
 SAFE_FRACTION  = 0.6         # never let this job exceed half the machine
 N_RANKS_MAX    = 4            # must be >= the -n you launch with
 OBSERVED_VSZ_GB = 12.5        # measured; the cap must sit well above this

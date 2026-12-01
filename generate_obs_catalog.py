@@ -40,8 +40,8 @@ OUTPUT_DIR          = os.path.join(RESULTS_DIR, "mock_catalogs")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 # ── configuration (unchanged) ─────────────────────────────────────────────────
-HMF_TYPES = ['FDM_axfraction05']
-FDM_suffix = "_axfraction05" # must manually change this
+HMF_TYPES = os.environ.get("HMF_TYPES", "FDM_axfraction05").split(",")
+FDM_suffix = os.environ.get("FDM_SUFFIX", "_axfraction05")   # must match HMF_TYPES (see README)
 
 WL_TYPE = "DES"
 
@@ -75,7 +75,7 @@ FEEDBACK_MODEL = f"etaz{etaz}{FDM_suffix}_cooled"
 N_MOCKS_PER_TYPE = 1
 #SEEDS            = [51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75]
 #SEEDS            = [50]
-SEEDS = [70,71,72,73,74,75]
+SEEDS = [int(s) for s in os.environ.get("SEEDS", "50").split(",")]
 
 Q_TH  = 5.0
 Q_MIN = 0.4 + 1e-6        # this just makes it be a smooth taper on the total mass of halos selected

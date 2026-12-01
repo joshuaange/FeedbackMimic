@@ -1,0 +1,16 @@
+numpy
+scipy
+pandas
+matplotlib
+tqdm
+h5py
+mcfit
+astropy
+numba
+jax
+jaxlib
+cobaya
+mpi4py
+threadpoolctl
+getdist
+camb

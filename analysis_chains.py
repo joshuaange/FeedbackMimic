@@ -1,7 +1,7 @@
-import numpy as np, glob, sys, pandas as pd
+import numpy as np, glob, sys, os, pandas as pd
 from scipy.stats import chi2, norm
-R=sys.argv[1]
-g,v=np.load("s8grid.npy"); v*=0.82595/0.8255004085884208
+R = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "mcmc")
+g,v=np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "s8grid.npy")); v*=0.82595/0.8255004085884208
 h=0.68; OMF=0.143344/h**2; S8F=0.82595
 def load(name, burn=0.3):
     fs=[f for f in sorted(glob.glob(f"{R}/{name}.*.txt")) if f.split('.')[-2].isdigit()]

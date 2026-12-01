@@ -37,7 +37,7 @@ HMCODE_FLAGS = dict(
     concentration_param = True,
 )
 
-FDM_mode = "axfraction05"
+FDM_mode = os.environ.get("FDM_MODE", "axfraction05")   # "preferred" or "axfraction05"
 if FDM_mode == "preferred":
     INPUT_FILE   = os.path.join(REPO_DIR, "axionHMcode_input", "axionHMcode_input_preferred.txt")
     OUTPUT_APPENDIX = "_preferred"

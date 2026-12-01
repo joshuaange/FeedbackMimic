@@ -22,9 +22,26 @@ All outputs go to `results/` in the repository. To put them elsewhere:
 `export FEEDBACKMIMIC_RESULTS=/path/to/results`. Run every script, and the notebook, from the
 repository root.
 
-External data (not distributed here): hydrodynamical-simulation power spectra in
-`results/hydro_sims/existing_spectra/`, from [source(s) and citation(s)]. Only needed for the
-simulation curves in Fig. 1, the η_z calibration and the γ comparison.
+### External data
+
+The hydrodynamical-simulation power spectra are public but not distributed here. Download them once:
+
+```bash
+python download_hydro_spectra.py
+```
+
+This fills `results/hydro_sims/existing_spectra/<simulation>/` with:
+- the van Daalen, McCarthy & Schaye (2020) power spectrum library
+  (https://powerlib.strw.leidenuniv.nl): BAHAMAS, cosmo-OWLS, EAGLE, Horizon-AGN, Illustris,
+  IllustrisTNG and SIMBA, with their dark-matter-only counterparts;
+- FLAMINGO (https://flamingo.strw.leidenuniv.nl/power_spectra.html): L1_m9, its DMO run, and
+  the fgas, jet and M* variations.
+
+Files that already exist are skipped. If a FLAMINGO name has changed on the server, the script
+lists what is available so the `FLAMINGO_FILES` dictionary can be updated.
+
+These spectra are only needed for the simulation curves in Fig. 1, the η_z calibration
+(Fig. 3) and the γ comparison.
 
 ## Reproducing the results
 
@@ -51,6 +68,17 @@ python interpolate_profile_across_z.py --fdm _axfraction05 --etaz 0.7 --gammas 0
 ```
 `--etaz 0.0` matches the true FDM P(k, z) at each redshift instead of using the η_z evolution.
 `--fit-z-only` interpolates only the redshifts used by the q–M diagnostics.
+
+### 2b. Profiles matching hydrodynamical simulations (γ comparison, Sec. II)
+```bash
+python match_profile_to_hydro_sims.py
+```
+Same procedure as `match_profile_for_Pk.py`, but the target is P_LCDM(k) × P_hydro(k)/P_dmo(k)
+for each simulation, and no cooling component is added by hand (the simulations already include
+it). By default it uses γ = 0, 0.5, 1 at z = 0 for BAHAMAS, EAGLE, Horizon-AGN, Illustris,
+IllustrisTNG and SIMBA (`--gammas`, `--sims` and `--z` change this). Cosmo-OWLS is left out
+because its spectra cause ringing.
+→ `results/hydro_sims/profile_matching/utilde_{simulation}_results_gamma{γ}_25it_z0.0.npy`
 
 ### 3. Mock catalogues
 `HMF_TYPES` and `FDM_SUFFIX` must agree:
@@ -90,16 +118,17 @@ python analysis_chains.py      # biases, Q_DM separations, prior reweighting fro
 ```
 Figures come from `output_plots.ipynb`:
 
-| Paper item                           | Notebook section / cell            |
-|--------------------------------------|------------------------------------|
-| Fig. 1 (z = 0 power spectra)         | Power Spectrum Plots (5)           |
-| Fig. 2 (density profiles)            | Density Profiles (11)              |
-| Fig. 3 (redshift evolution, η_z)     | [cell], Hydro Sims Redshift Evolution (8) |
-| Fig. 4 (HMF, virial and M500c)       | [cell]                             |
-| Fig. 5 (𝓜 and residual q)            | [cell]                             |
-| Fig. 6 (corner plot)                 | MCMC (50)                          |
-| Table 1 (b_WL)                       | Real b_WL Bias (22)                |
-| Tables 2–3 (posteriors)              | `analysis_chains.py`               |
+| Paper item                         | Notebook section (cell)                         |
+|------------------------------------|-------------------------------------------------|
+| Fig. 1 (z = 0 power spectra)       | Power Spectrum Plots (5)                        |
+| Fig. 2 (density profiles)          | Density Profiles (11)                           |
+| Fig. 3 (redshift evolution, η_z)   | Power Spectrum Plots (6), Hydro Sims Redshift Evolution (8) |
+| γ from simulations (Sec. II)       | Profiles from Hydro Sims (13–15)                |
+| Fig. 4 (HMF, virial and M500c)     | HMF Comparison Plot                             |
+| Fig. 5 (𝓜 and residual q)          | Mass Shift and q Residuals                      |
+| Fig. 6 (corner plot)               | MCMC (50)                                       |
+| Table 1 (b_WL)                     | Real b_WL Bias (22)                             |
+| Tables 2–3 (posteriors)            | `analysis_chains.py`                            |
 
 ## Notes
 - The cluster-count code builds on the SO survey files of `cosmocnc`, so they keep the

@@ -26,6 +26,8 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
  
 NUM_M      = 300
 Z_ARR      = np.linspace(0.0, 2.0, 81)
+if os.environ.get("Z_INDICES"):
+    Z_ARR = Z_ARR[[int(i) for i in os.environ["Z_INDICES"].split(",")]]
 DO_FULL_2H = True
 C_MIN      = 5.196
  

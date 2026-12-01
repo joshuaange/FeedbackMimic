@@ -24,24 +24,48 @@ repository root.
 
 ### External data
 
-The hydrodynamical-simulation power spectra are public but not distributed here. Download them once:
+The hydrodynamical-simulation power spectra are public but not distributed here. They are only
+needed for the simulation curves in Fig. 1, the η_z calibration (Fig. 3) and the γ comparison.
+They go in `results/hydro_sims/existing_spectra/<simulation>/`, with the file names that
+`feedback_mimic.get_feedback_sim_spectra` expects.
+
+**van Daalen, McCarthy & Schaye (2020) power spectrum library**
+(https://powerlib.strw.leidenuniv.nl):
 
 ```bash
-python download_hydro_spectra.py
+B=https://powerlib.strw.leidenuniv.nl/files/powtables
+D=${FEEDBACKMIMIC_RESULTS:-results}/hydro_sims/existing_spectra
+get() { mkdir -p "$D/$1"; for f in "${@:2}"; do wget -nc -U "Mozilla/5.0" -P "$D/$1" "$B/$f.dat"; done; }
+
+get BAHAMAS       powtable_BAHAMAS_Theat7.6_nu0_WMAP9 powtable_BAHAMAS_Theat8.0_nu0_WMAP9 powtable_DMONLY_2fluid_nu0_WMAP9_L400N1024
+get Cosmo-OWLS    powtable_C-OWLS_AGN_Theat8.3_WMAP7 powtable_C-OWLS_AGN_Theat8.5_WMAP7 powtable_C-OWLS_AGN_Theat8.7_WMAP7 powtable_DMONLY_WMAP7_L400N1024
+get EAGLE         powtable_EAGLE_REF powtable_EAGLE_DMONLY_L100N1504
+get Horizon-AGN   powtable_Hz-AGN powtable_Hz-DM
+get Illustris     powtable_Illustris-1 powtable_Illustris-1-DM
+get Illustris-TNG powtable_TNG100-1 powtable_TNG100-1-DM powtable_TNG300-1 powtable_TNG300-1-DM
+get SIMBA         powtable_SIMBA powtable_SIMBA_DM_L100N1024
 ```
 
-This fills `results/hydro_sims/existing_spectra/<simulation>/` with:
-- the van Daalen, McCarthy & Schaye (2020) power spectrum library
-  (https://powerlib.strw.leidenuniv.nl): BAHAMAS, cosmo-OWLS, EAGLE, Horizon-AGN, Illustris,
-  IllustrisTNG and SIMBA, with their dark-matter-only counterparts;
-- FLAMINGO (https://flamingo.strw.leidenuniv.nl/power_spectra.html): L1_m9, its DMO run, and
-  the fgas, jet and M* variations.
+**FLAMINGO** (https://flamingo.strw.leidenuniv.nl/power_spectra.html): total matter power
+spectra of the 1 Gpc, m9-resolution runs, saved in `$D/FLAMINGO/` as:
 
-Files that already exist are skipped. If a FLAMINGO name has changed on the server, the script
-lists what is available so the `FLAMINGO_FILES` dictionary can be updated.
+| Run                      | Save as                 |
+|--------------------------|-------------------------|
+| L1_m9                    | `L1_m9.hdf5`            |
+| L1_m9 dark matter only   | `L1_m9_DMO.hdf5`        |
+| fgas−8σ, −4σ, −2σ, +2σ   | `fgas-8σ.hdf5`, `fgas-4σ.hdf5`, `fgas-2σ.hdf5`, `fgas+2σ.hdf5` |
+| Jet, Jet_fgas−4σ         | `Jet.hdf5`, `Jet_fgas-4σ.hdf5` |
+| M\*−σ, M\*−σ_fgas−4σ     | `M_-σ.hdf5`, `M_-σ_fgas-4σ.hdf5` |
 
-These spectra are only needed for the simulation curves in Fig. 1, the η_z calibration
-(Fig. 3) and the γ comparison.
+List the files on the server, then download each with `-O` to give it the name above:
+```bash
+mkdir -p "$D/FLAMINGO"
+wget -qO- -U "Mozilla/5.0" https://ftp.strw.leidenuniv.nl/FLAMINGO/power_spectra/ | grep -o 'href="[^"]*hdf5"'
+wget -U "Mozilla/5.0" -O "$D/FLAMINGO/L1_m9.hdf5" <url of L1_m9 from the list>
+```
+
+Alternatively, `python download_hydro_spectra.py` downloads everything above, matches the
+FLAMINGO names automatically, and runs on any operating system.
 
 ## Reproducing the results
 

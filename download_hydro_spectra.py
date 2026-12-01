@@ -63,6 +63,14 @@ FLAMINGO_FILES = {
 }
 
 
+# Some servers refuse Python's default "Python-urllib" user agent with 403 Forbidden.
+HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) FeedbackMimic-downloader"}
+
+
+def open_url(url, timeout):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=timeout)
+
+
 def download(url, dest):
     if os.path.exists(dest) and os.path.getsize(dest) > 0:
         print(f"  exists   {os.path.relpath(dest, REPO_DIR)}")
@@ -70,7 +78,7 @@ def download(url, dest):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     tmp = dest + ".part"
     try:
-        with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
+        with open_url(url, timeout=120) as r, open(tmp, "wb") as f:
             shutil.copyfileobj(r, f)
         os.replace(tmp, dest)
         print(f"  got      {os.path.relpath(dest, REPO_DIR)}")
@@ -94,7 +102,7 @@ def normalise(name):
 def list_hdf5(url, depth=2):
     """All .hdf5 links under a plain directory-listing page (one level of sub-folders)."""
     try:
-        with urllib.request.urlopen(url, timeout=60) as r:
+        with open_url(url, timeout=60) as r:
             html = r.read().decode("utf-8", "replace")
     except Exception as e:
         print(f"  could not list {url} ({e})")

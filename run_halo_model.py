@@ -47,6 +47,10 @@ if FDM_mode == "axfraction05":
     INPUT_FILE   = os.path.join(REPO_DIR, "axionHMcode_input", "axionHMcode_input_axfraction05.txt")
     OUTPUT_APPENDIX = "_axfraction05"
 
+# Separate axionCAMB scratch files per mode, so two runs can never read each other's output
+CAMB_WORKDIR = os.path.join(CAMB_WORKDIR, FDM_mode)
+os.makedirs(CAMB_WORKDIR, exist_ok=True)
+
 ##############################################
 if os.path.exists(CAMB_EXE+'/./camb') == False:
     print("executable axionCAMB is not in the given directory, pleas check the path")
@@ -64,6 +68,11 @@ for z in tqdm(Z_ARR):
     cosmos['G_a']      = func_D_z_unnorm_int(z, cosmos['Omega_m_0'],      cosmos['Omega_w_0'])
     cosmos_LCDM['G_a'] = func_D_z_unnorm_int(z, cosmos_LCDM['Omega_m_0'], cosmos_LCDM['Omega_w_0'])
     print("z = " + str(z))
+    # Delete old axionCAMB output first, so a failed run can't silently reuse a stale file
+    for tag in ("", "_LCDM"):
+        stale = f'{CAMB_WORKDIR}/{z}_cosmos{tag}_transfer_out.dat'
+        if os.path.exists(stale):
+            os.remove(stale)
 
     print("axionCAMB is running. Computes transfer function for cosmology with a axion fraction of {}"
           .format(cosmos['Omega_ax_0']/(cosmos['Omega_ax_0']+cosmos['Omega_d_0'])))
@@ -82,7 +91,10 @@ for z in tqdm(Z_ARR):
     axionCAMB_wrapper.run_axioncamb(f'{CAMB_WORKDIR}/{z}_paramfile_axionCAMB_LCDM.txt', 
                                     CAMB_EXE, 
                                     cosmos_LCDM, print_info = False)
-    
+    for tag in ("", "_LCDM"):
+        if not os.path.exists(f'{CAMB_WORKDIR}/{z}_cosmos{tag}_transfer_out.dat'):
+            raise RuntimeError(f"axionCAMB wrote no transfer file for z={z} ({FDM_mode}{tag}); "
+                               f"see {CAMB_WORKDIR}/{z}_paramfile_axionCAMB{tag}.txt")
     power_spec_dic_ax = lin_power_spectrum.func_power_spec_dic(f'{CAMB_WORKDIR}/{z}_cosmos_transfer_out.dat', cosmos)
     power_spec_dic_LCDM = lin_power_spectrum.func_power_spec_dic(f'{CAMB_WORKDIR}/{z}_cosmos_LCDM_transfer_out.dat', cosmos_LCDM)
 

@@ -146,19 +146,14 @@ for your machine; it refuses to start with less than 50 GB of free disk.
 python analysis_s8grid.py      # σ8(ω_m) lookup table with CAMB (once)
 python analysis_chains.py      # biases, Q_DM separations, prior reweighting from results/mcmc
 ```
-Figures come from `output_plots.ipynb`:
-
-| Paper item                         | Notebook section (cell)                         |
-|------------------------------------|-------------------------------------------------|
-| Fig. 1 (z = 0 power spectra)       | Power Spectrum Plots (5)                        |
-| Fig. 2 (density profiles)          | Density Profiles (11)                           |
-| Fig. 3 (redshift evolution, η_z)   | Power Spectrum Plots (6), Hydro Sims Redshift Evolution (8) |
-| γ from simulations (Sec. II)       | Profiles from Hydro Sims (13–15)                |
-| Fig. 4 (HMF, virial and M500c)     | HMF Comparison Plot                             |
-| Fig. 5 (𝓜 and residual q)          | Mass Shift and q Residuals                      |
-| Fig. 6 (corner plot)               | MCMC (50)                                       |
-| Table 1 (b_WL)                     | Real b_WL Bias (22)                             |
-| Tables 2–3 (posteriors)            | `analysis_chains.py`                            |
+### 6b. Robustness of the q–M shift (no MCMC)
+    python run_robustness.py
+Builds the extra feedback profiles (γ = 0.5, 1 at η_z = 0.7; η_z = 0.17; and η_z = 0, the
+FDM-matched evolution) for both FDM models at the pivot redshifts, interpolates them to the
+diagnostic redshifts, then runs `robustness_diagnostic.py`, which fits the q–M relation and the
+𝓜 plane for every variant (fiducial included) → `results/robustness_table.csv`.
+Set `N_PARALLEL` at the top of the script for your machine. `FDMS` restricts it to one model.
+It needs steps 1–2 first.
 
 ## Notes
 - The cluster-count code builds on the SO survey files of `cosmocnc`, so they keep the
